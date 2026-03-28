@@ -1,67 +1,106 @@
-export default function Home() {
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { isFutureDob } from '@/lib/utils/weekCalc'
+
+export default function EntryScreen() {
+  const router = useRouter()
+  const [name, setName] = useState('')
+  const [dob, setDob] = useState('')
+  const [error, setError] = useState('')
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+
+    if (!name.trim()) {
+      setError("what's your baby's name?")
+      return
+    }
+    if (!dob) {
+      setError('when were they born?')
+      return
+    }
+    if (isFutureDob(dob)) {
+      setError("birthday can't be in the future")
+      return
+    }
+
+    localStorage.setItem('fyd_baby_preview', JSON.stringify({ name: name.trim(), dob }))
+    router.push('/home')
+  }
+
   return (
-    <main className="min-h-screen bg-bg px-md py-2xl" style={{ maxWidth: "430px" }}>
-
-      {/* Eyebrow label — Geist Mono */}
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted mb-sm">
-        week 14
+    <main
+      className="min-h-screen bg-bg flex flex-col justify-center px-md"
+      style={{ maxWidth: '430px', margin: '0 auto' }}
+    >
+      {/* Wordmark */}
+      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted mb-2xl">
+        first year dad
       </p>
 
-      {/* Hero moment — Instrument Serif only */}
-      <h1 className="font-serif text-[44px] leading-tight text-primary">
-        week 14 with Owen.
+      {/* Headline */}
+      <h1 className="font-serif text-[38px] leading-tight text-primary mb-xs">
+        built for dads.
       </h1>
-      <p className="font-serif italic text-[44px] leading-tight text-muted">
-        with Owen.
+      <p className="font-serif italic text-[38px] leading-tight text-muted mb-2xl">
+        not helpers.
       </p>
 
-      {/* Surface card — Geist body */}
-      <div
-        className="mt-lg bg-surface p-md border border-rule"
-        style={{ borderRadius: "12px" }}
-      >
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted mb-xs">
-          this week
-        </p>
-        <p className="font-sans text-[15px] text-primary leading-relaxed">
-          Body text in Geist. Clean, left-aligned, dark background. No centering.
-          No illustrations. No decorative shapes. Just type and space.
-        </p>
-      </div>
-
-      {/* Accent element — one per screen maximum */}
-      <div className="mt-md flex items-center gap-sm">
-        <span className="text-accent font-sans text-[14px] font-medium">→</span>
-        <span className="font-sans text-[14px] text-primary">
-          Accent arrow — #C8903A, one per screen max
-        </span>
-      </div>
-
-      {/* Color swatch row — verify tokens */}
-      <div className="mt-2xl flex flex-col gap-xs">
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted mb-xs">
-          color tokens
-        </p>
-        <div className="flex gap-sm flex-wrap">
-          {[
-            { label: "bg", color: "bg-bg" },
-            { label: "surface", color: "bg-surface" },
-            { label: "surface-2", color: "bg-surface-2" },
-            { label: "accent", color: "bg-accent" },
-            { label: "success", color: "bg-success" },
-            { label: "danger", color: "bg-danger" },
-          ].map(({ label, color }) => (
-            <div key={label} className="flex flex-col items-start gap-xs">
-              <div
-                className={`${color} w-[40px] h-[40px] border border-rule`}
-                style={{ borderRadius: "4px" }}
-              />
-              <span className="font-mono text-[9px] text-muted">{label}</span>
-            </div>
-          ))}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-md">
+        {/* Baby name */}
+        <div className="flex flex-col gap-xs">
+          <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            baby&apos;s name
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Owen"
+            autoFocus
+            className="bg-surface border border-rule text-primary font-sans text-[15px] px-md py-sm outline-none focus:border-accent transition-colors placeholder:text-muted"
+            style={{ borderRadius: '8px' }}
+          />
         </div>
-      </div>
 
+        {/* Date of birth */}
+        <div className="flex flex-col gap-xs">
+          <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            date of birth
+          </label>
+          <input
+            type="date"
+            value={dob}
+            onChange={(e) => setDob(e.target.value)}
+            max={new Date().toISOString().split('T')[0]}
+            className="bg-surface border border-rule text-primary font-sans text-[15px] px-md py-sm outline-none focus:border-accent transition-colors"
+            style={{ borderRadius: '8px', colorScheme: 'dark' }}
+          />
+        </div>
+
+        {/* Error */}
+        {error && <p className="font-sans text-[13px] text-danger">{error}</p>}
+
+        {/* Submit */}
+        <button
+          type="submit"
+          className="bg-primary text-bg font-sans text-[14px] font-medium px-md py-sm mt-xs transition-opacity hover:opacity-90 active:opacity-80"
+          style={{ borderRadius: '8px' }}
+        >
+          see your week →
+        </button>
+      </form>
+
+      {/* Sign in link */}
+      <p className="font-sans text-[13px] text-muted mt-lg">
+        already have an account?{' '}
+        <a href="/login" className="text-primary underline underline-offset-2">
+          sign in
+        </a>
+      </p>
     </main>
-  );
+  )
 }
