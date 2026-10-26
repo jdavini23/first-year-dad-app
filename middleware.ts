@@ -31,10 +31,16 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const path = request.nextUrl.pathname
-  const protectedPaths = ['/home', '/milestones', '/guide', '/profile', '/onboarding']
+  const protectedPaths = ['/milestones', '/profile', '/onboarding']
+  // Signed-out visitors can fill in the log form; the save step shows the sign-in sheet
+  const publicPaths = ['/milestones/new']
 
   // Unauthenticated user hitting a protected route → send to entry screen
-  if (!user && protectedPaths.some((p) => path.startsWith(p))) {
+  if (
+    !user &&
+    protectedPaths.some((p) => path.startsWith(p)) &&
+    !publicPaths.includes(path)
+  ) {
     return NextResponse.redirect(new URL('/', request.url))
   }
 

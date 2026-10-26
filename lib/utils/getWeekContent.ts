@@ -23,6 +23,10 @@ export function isWeekAvailable(week: number): boolean {
   return AVAILABLE_WEEKS.includes(week)
 }
 
+export function getAvailableWeeks(): WeekContent[] {
+  return AVAILABLE_WEEKS.map((w) => WEEK_CONTENT[w])
+}
+
 export async function getWeekContent(week: number): Promise<WeekContent | null> {
   return WEEK_CONTENT[week] ?? null
 }

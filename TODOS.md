@@ -1,5 +1,34 @@
 # TODOS — First Year Dad
 
+## Ship blockers (audited 2026-09-28, from reading the code)
+
+Found by reading the code; blocker 1 and the `/symptoms` 404 confirmed against the running dev server. `tsc --noEmit` and `eslint` were clean. Not yet click-tested in a browser.
+
+**Project lives at `~/projects/first-year-dad`, not the Desktop.** Desktop is iCloud-synced, macOS evicted ~27k files (incl. most of `node_modules`), and `next dev` hung on `ETIMEDOUT` reads for 12 minutes. Keep the project off iCloud folders.
+
+### Hard blockers (a dad can't finish the loop)
+1. ~~**Signed-out visitors can't log a milestone.**~~ **FIXED 2026-09-28.** `middleware.ts` now leaves `/milestones/new` public; `/milestones/[id]/*` stays protected. Verified: signed-out, pick a chip, tap save, sign-in sheet appears. Follow-up: the form input is lost after sign-in/signup (see rough edges).
+2. ~~**Dead links.**~~ **FIXED 2026-09-28.** Added `/guide` (public: this week + collapsible list of weeks with content) and `/profile` (baby, born, age, account, sign out). Removed the `/symptoms` quick action until that page exists (Sprint 3). `/guide` is public so signed-out preview users don't bounce. Signed-out routes verified; signed-in rendering of both pages is NOT yet click-tested (needs a real account).
+3. **Milestones can't be viewed after saving.** The home strip is hardcoded to "no milestones yet". The share card is only reachable right after save. Need a milestones list, and the home strip should show recent ones.
+4. **Week content covers 4 of 52 weeks** (1, 4, 8, 14). Every other week shows "content coming soon". Plan: weeks 1-16 first.
+5. **Baby photos are publicly readable.** `milestones/new` uses `getPublicUrl`. See Sprint 2 "Storage security", pull it forward.
+6. **No schema in the repo.** Tables, RLS and the `milestone_limit_reached` trigger exist only in the Supabase dashboard. Export to `supabase/schema.sql` before creating a production project.
+
+### Verify (couldn't check without running it or seeing the dashboard)
+- Email signup: if "confirm email" is on in Supabase, `signUp` returns no session and `/onboarding` bounces back to `/`.
+- `babies` has no unique constraint on `user_id`? A double-tap on onboarding would insert two rows, and `.single()` on home would then fail.
+- `NEXT_PUBLIC_SUPABASE_URL` and the OAuth redirect URL for production.
+- Own `firstyeardad.app`? The share card watermark advertises it.
+
+### Rough edges
+- A signed-out dad's milestone (chip, note, photo) is lost when he signs in or up from the sheet. Stash it in `localStorage` like `fyd_baby_preview` and restore after onboarding.
+- Photo upload failure is silent: the milestone saves without the photo and the dad is never told.
+- `/auth/callback` ignores `exchangeCodeForSession` errors and lands on `/home` either way.
+- Fake paywall says "tap to get notified" and "pro coming soon" in `alert()`s, but captures nothing.
+- Home hero shows "week N" twice (eyebrow and h1). DESIGN.md wants "week 14 with Owen."
+- Share card export uses generic italic sans-serif, not Instrument Serif (DESIGN.md).
+- `middleware.ts` uncommitted change (removed `/home` from protected paths) is intentional for the signed-out preview. Commit it.
+
 ## Sprint 2 (after Phase 1 + 2 are shipped and validated)
 
 ### TODO: Storage security

@@ -35,12 +35,11 @@ export default function HomeScreenAuthed({ babyName, week, content }: Props) {
           {[
             { label: 'this week', href: '#week-card' },
             { label: 'log milestone', href: '/milestones/new' },
-            { label: 'symptoms', href: '/symptoms' },
           ].map((action, i) => (
             <Link
               key={action.label}
               href={action.href}
-              className={`flex-1 py-sm text-center font-sans text-[12px] text-muted hover:text-primary hover:bg-surface-2 transition-colors ${i < 2 ? 'border-r border-rule' : ''}`}
+              className={`flex-1 py-sm text-center font-sans text-[12px] text-muted hover:text-primary hover:bg-surface-2 transition-colors ${i < 1 ? 'border-r border-rule' : ''}`}
             >
               {action.label}
             </Link>
